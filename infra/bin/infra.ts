@@ -1,21 +1,28 @@
 #!/usr/bin/env node
 import * as cdk from 'aws-cdk-lib/core';
-import { InfraStack } from '../lib/infra-stack';
+import { DomainStack } from '../lib/domain-stack';
+import { BlogStack } from '../lib/blog-stack';
+import { GitHubAccessStack } from '../lib/github-access-stack';
 
 const app = new cdk.App()
-new InfraStack(app, 'InfraStack', {
-  /* If you don't specify 'env', this stack will be environment-agnostic.
-   * Account/Region-dependent features and context lookups will not work,
-   * but a single synthesized template can be deployed anywhere. */
 
-  /* Uncomment the next line to specialize this stack for the AWS Account
-   * and Region that are implied by the current CLI configuration. */
-  // env: { account: process.env.CDK_DEFAULT_ACCOUNT, region: process.env.CDK_DEFAULT_REGION },
+function getAWSAccountId(): string {
+  const accountId = process.env.CB_AWS_ACCOUNT_ID;
+  if (!accountId) {
+    throw new Error('CB_AWS_ACCOUNT_ID environment variable is not set');
+  }
+  return accountId;
+}
 
-  /* Uncomment the next line if you know exactly what Account and Region you
-   * want to deploy the stack to. */
-  env: { account: process.env.CB_AWS_ACCOUNT_ID || (() => { throw new Error('CB_AWS_ACCOUNT_ID environment variable is not set')})(), region: 'us-east-1' }
+new DomainStack(app, 'CB-Domain', {
+  env: { account: getAWSAccountId(), region: 'us-east-1' },
+  terminationProtection: true
+})
 
+new BlogStack(app, 'CB-Blog', {
+  env: { account: getAWSAccountId(), region: 'us-east-1' }
+})
 
-  /* For more information, see https://docs.aws.amazon.com/cdk/latest/guide/environments.html */
-});
+new GitHubAccessStack(app, 'CB-GitHubAccess', {
+  env: { account: getAWSAccountId(), region: 'us-east-1' }
+})
