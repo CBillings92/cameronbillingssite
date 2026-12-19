@@ -1,6 +1,6 @@
 import * as cdk from 'aws-cdk-lib/core';
+import * as route53 from 'aws-cdk-lib/aws-route53';
 import { Construct } from 'constructs';
-// import * as sqs from 'aws-cdk-lib/aws-sqs';
 
 export class DomainStack extends cdk.Stack { // DomainStack custom class extends cdk.Stack class
   // Constructor method for DomainStack class - takes scope, a unique id, and optional props as parameters
@@ -9,9 +9,13 @@ export class DomainStack extends cdk.Stack { // DomainStack custom class extends
 
     // The code that defines your stack goes here
 
-    // example resource
-    // const queue = new sqs.Queue(this, 'InfraQueue', {
-    //   visibilityTimeout: cdk.Duration.seconds(300)
-    // });
+    const domainName = 'cameronbillings.com'; // The domain name for the hosted zone
+
+    const hostedZone = new route53.PublicHostedZone(this, 'HostedZone', {
+      zoneName: domainName,
+      comment: 'HostedZone created by Route53 Registrar',
+    });
+
+    hostedZone.applyRemovalPolicy(cdk.RemovalPolicy.RETAIN); // Apply a retain policy to the hosted zone to allow deletion when the stack is deleted
   }
 }
